@@ -71,8 +71,8 @@ with c2:
         "lượng mưa càng lớn thì chỉ số AQI có xu hướng giảm (không khí ít ô nhiễm hơn)."
     )
 
-# Hàng 2: Nhiệt độ theo khu vực + Số lượng bản ghi theo mức UV
-st.markdown("### 2. Nhiệt độ cao nhất theo khu vực & Phân bố số lượng theo mức UV")
+# Hàng 2: Nhiệt độ theo khu vực + Số lượng bản ghi theo mức UV (Dữ liệu định tính)
+st.markdown("### 2. Nhiệt độ cao nhất theo khu vực & Phân bố số lượng theo mức UV (Định tính)")
 c3, c4 = st.columns(2)
 
 with c3:
@@ -93,19 +93,20 @@ with c3:
 with c4:
     uv_counts = df["uv_level"].value_counts().reindex(uv_order).dropna()
     fig4, ax4 = plt.subplots(figsize=(6.4, 4.8))
-    ax4.bar(uv_counts.index, uv_counts.values)
+    bars4 = ax4.bar(uv_counts.index, uv_counts.values, color="#4A90E2")
     ax4.set_title("Số lượng bản ghi theo từng mức độ tia UV")
     ax4.set_xlabel("Mức độ tia UV")
     ax4.set_ylabel("Số lượng bản ghi")
+    ax4.bar_label(bars4, padding=3)
     plt.tight_layout()
     st.pyplot(fig4)
     st.caption(
-        f"Chú thích: Biểu đồ thể hiện tần suất xuất hiện của từng mức UV, trong đó mức 'Cao' "
+        f"Chú thích: Biểu đồ định tính thể hiện tần suất xuất hiện của từng mức UV, trong đó mức 'Cao' "
         f"có {len(uv_cao)} bản ghi."
     )
 
-# Hàng 3: Hai biểu đồ hồi quy tuyến tính (Train/Test + Actual vs Predicted)
-st.markdown("### 3. Mô hình hồi quy tuyến tính: Lượng mưa (mm) vs. Chỉ số AQI")
+# Hàng 3: Hai biểu đồ hồi quy tuyến tính (Train/Test + Actual vs Predicted) - Dữ liệu định lượng
+st.markdown("### 3. Mô hình hồi quy tuyến tính (Định lượng): Lượng mưa (mm) vs. Chỉ số AQI")
 c5, c6 = st.columns(2)
 
 with c5:
@@ -133,10 +134,10 @@ with c5:
 
 with c6:
     fig6, ax6 = plt.subplots(figsize=(6.4, 4.8))
-    ax6.scatter(y_test, y_pred, label="Test Predictions")
-    min_val = min(y_test.values.min(), y_pred.min())
-    max_val = max(y_test.values.max(), y_pred.max())
-    ax6.plot([min_val, max_val], [min_val, max_val], color="red", label="Ideal (y = y_pred)")
+    ax6.scatter(y_test, y_pred, color="#2E8B57", label="Test Predictions")
+    min_val = min(float(y_test.values.min()), float(y_pred.min()))
+    max_val = max(float(y_test.values.max()), float(y_pred.max()))
+    ax6.plot([min_val, max_val], [min_val, max_val], color="red", linestyle="--", label="Ideal (y = y_pred)")
     ax6.set_title(f"Test Set: Actual vs. Predicted (R² = {r2:.3f})")
     ax6.set_xlabel("Actual AQI Index")
     ax6.set_ylabel("Predicted AQI Index")
